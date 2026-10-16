@@ -3,7 +3,7 @@ version: 0.2
 phases:
   install:
     runtime-versions:
-      nodejs: 18
+      nodejs: 20
   pre_build:
     commands:
       - cd website
@@ -11,15 +11,15 @@ phases:
       - npm install
   build:
     commands:
-      - echo Build started on 'date'
+      - echo Build started on `date`
       - npm run build
-  # post_build:
-  #   commands:
-  #     - aws cloudfront create-invalidation --distribution-id ${{ env.DIST_ID }} --paths "/*"
+  post_build:
+    commands:
+      - echo Build complete
+      # Uncomment to auto-invalidate CloudFront after deploy:
+      # - aws cloudfront create-invalidation --distribution-id $DIST_ID --paths "/*"
 
 artifacts:
   files:
     - '**/*'
-    #- "website/build/**/*"
-  base-directory: 'website/build'
-  #discard-paths: yes
+  base-directory: 'website/dist'
