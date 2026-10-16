@@ -1,27 +1,21 @@
 import { useEffect, useState } from "react";
 
+type Theme = "dark" | "light";
+
 export function useTheme() {
-  const [isDark, setIsDark] = useState(() => {
-    const stored = localStorage.getItem("theme");
-    if (stored) return stored === "dark";
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
-  });
+  const [theme, setTheme] = useState<Theme>(() =>
+    document.documentElement.classList.contains("light") ? "light" : "dark"
+  );
 
   useEffect(() => {
     const root = document.documentElement;
-    if (isDark) {
-      root.classList.add("dark");
-      root.classList.remove("light");
-      document.body.style.backgroundColor = "#0a0a0f";
-      document.body.style.color = "#f8fafc";
-    } else {
-      root.classList.add("light");
-      root.classList.remove("dark");
-      document.body.style.backgroundColor = "#f8fafc";
-      document.body.style.color = "#0f172a";
-    }
-    localStorage.setItem("theme", isDark ? "dark" : "light");
-  }, [isDark]);
+    root.classList.toggle("dark", theme === "dark");
+    root.classList.toggle("light", theme === "light");
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
-  return { isDark, toggle: () => setIsDark((d) => !d) };
+  return {
+    isDark: theme === "dark",
+    toggle: () => setTheme((t) => (t === "dark" ? "light" : "dark")),
+  };
 }

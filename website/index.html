@@ -1,42 +1,53 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/png" href="/briefcase.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#07070c" />
 
-    <!-- SEO -->
-    <title>Elson Pais – Android & Frontend Developer</title>
-    <meta name="description" content="Portfolio of Elson Pais – Android Developer at InstaGo, Frontend Developer, and Cloud enthusiast based in Mumbai, India." />
+    <title>Elson Pais · Android & Frontend Developer</title>
+    <meta
+      name="description"
+      content="Elson Pais is an Android developer at InstaGo and frontend developer in Mumbai, building reliable mobile apps, polished web experiences and workflow automation."
+    />
     <meta name="author" content="Elson Pais" />
-    <meta name="keywords" content="Elson Pais, Android Developer, Frontend Developer, React, Flutter, Kotlin, Mumbai" />
-
-    <!-- Open Graph -->
-    <meta property="og:title" content="Elson Pais – Android & Frontend Developer" />
-    <meta property="og:description" content="Building sleek mobile and web experiences. Check out my portfolio." />
-    <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://db75kko7ier06.cloudfront.net/" />
-    <meta property="og:image" content="https://db75kko7ier06.cloudfront.net/og-image.png" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Elson Pais – Android & Frontend Developer" />
-    <meta name="twitter:description" content="Building sleek mobile and web experiences." />
-    <meta name="twitter:image" content="https://db75kko7ier06.cloudfront.net/og-image.png" />
-
-    <!-- Sitemap -->
+    <link rel="canonical" href="https://db75kko7ier06.cloudfront.net/" />
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
 
-    <!-- Analytics placeholder: swap with your provider script -->
-    <!-- Example: Cloudflare Web Analytics -->
-    <!-- <script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "YOUR_TOKEN"}'></script> -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://db75kko7ier06.cloudfront.net/" />
+    <meta property="og:title" content="Elson Pais · Android & Frontend Developer" />
+    <meta property="og:description" content="Reliable mobile apps, polished web experiences and workflow automation." />
+    <meta property="og:image" content="https://db75kko7ier06.cloudfront.net/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Elson Pais · Android & Frontend Developer" />
+    <meta name="twitter:description" content="Reliable mobile apps, polished web experiences and workflow automation." />
+    <meta name="twitter:image" content="https://db75kko7ier06.cloudfront.net/og-image.png" />
 
-    <!-- Fonts: Geist + Geist Mono via Fontsource (loaded in CSS) -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("theme");
+          if (t === "light") {
+            document.documentElement.classList.remove("dark");
+            document.documentElement.classList.add("light");
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Analytics: paste your Cloudflare Web Analytics token and uncomment -->
+    <!-- <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_TOKEN"}'></script> -->
   </head>
-  <body class="bg-[#0a0a0f] text-white antialiased">
+  <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

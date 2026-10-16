@@ -1,151 +1,116 @@
-import { Briefcase, GraduationCap, Calendar, MapPin } from "lucide-react";
-import type { Experience as ExperienceType, Education as EducationType } from "@/data/portfolio";
+import { Calendar, GraduationCap, MapPin } from "lucide-react";
+import clsx from "clsx";
 import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import GlassCard from "@/components/ui/GlassCard";
-import { experiences, education } from "@/data/portfolio";
-
-function TimelineDot({ active }: { active?: boolean }) {
-  return (
-    <div className="relative flex-shrink-0">
-      <div
-        className={`w-3 h-3 rounded-full border-2 ${
-          active
-            ? "border-violet-400 bg-violet-500 shadow-[0_0_10px_rgba(124,58,237,0.6)]"
-            : "border-[#334155] bg-[#0f172a]"
-        }`}
-      />
-    </div>
-  );
-}
+import SectionHeading from "@/components/ui/SectionHeading";
+import TechChip from "@/components/ui/TechChip";
+import { education, experiences } from "@/data/portfolio";
 
 export default function Experience() {
   return (
     <section id="experience" className="section">
-      <div className="max-w-6xl mx-auto px-6">
-        <RevealOnScroll>
-          <p className="section-label">Journey</p>
-          <h2 className="section-title">
-            Experience &{" "}
-            <span className="gradient-text">Education</span>
-          </h2>
+      <div className="container-x">
+        <SectionHeading
+          eyebrow="Experience"
+          title={
+            <>
+              Where I've been <span className="gradient-text">building</span>
+            </>
+          }
+          description="From freelance web projects to shipping Android apps used every day in the field."
+        />
+
+        <div className="relative flex flex-col gap-6 lg:gap-8">
+          {experiences.map((exp, i) => (
+            <RevealOnScroll key={exp.id} delay={i * 0.08}>
+              <article className="grid gap-4 lg:grid-cols-[12rem_1fr] lg:gap-10">
+                <div className="hidden flex-col gap-1 pt-7 text-right lg:flex">
+                  <span className="font-display text-sm font-semibold">
+                    {exp.startDate} — {exp.endDate}
+                  </span>
+                  <span className="text-sm text-subtle">{exp.type}</span>
+                </div>
+
+                <div className="relative pl-8 lg:pl-10">
+                  <span
+                    className={clsx(
+                      "absolute left-[7px] top-0 w-px bg-gradient-to-b from-accent-a/70 to-line",
+                      i === experiences.length - 1 ? "h-10" : "-bottom-8 lg:-bottom-10"
+                    )}
+                  />
+                  <span
+                    className={clsx(
+                      "absolute left-0 top-8 h-[15px] w-[15px] rounded-full border-2",
+                      exp.current
+                        ? "border-accent-a bg-accent shadow-[0_0_0_5px_rgb(139_92_246_/_0.15),0_0_18px_rgb(139_92_246_/_0.6)]"
+                        : "border-line-strong bg-bg"
+                    )}
+                  />
+
+                  <GlassCard spotlight padding="lg">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-display text-xl font-semibold">{exp.role}</h3>
+                        <p className="mt-0.5 font-medium text-accent-a">{exp.company}</p>
+                      </div>
+                      {exp.current && (
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-500">
+                          Current
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-subtle">
+                      <span className="flex items-center gap-1.5 lg:hidden">
+                        <Calendar size={13} /> {exp.startDate} — {exp.endDate} · {exp.type}
+                      </span>
+                      <span className="flex items-center gap-1.5">
+                        <MapPin size={13} /> {exp.location}
+                      </span>
+                    </div>
+
+                    <p className="mt-5 leading-relaxed text-muted">{exp.summary}</p>
+
+                    <ul className="mt-4 grid gap-2.5 md:grid-cols-2 md:gap-x-8">
+                      {exp.bullets.map((b) => (
+                        <li key={b} className="flex gap-3 text-sm leading-relaxed text-muted">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-br from-violet-400 to-cyan-400" />
+                          {b}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
+                      {exp.tech.map((t) => (
+                        <TechChip key={t} name={t} colored />
+                      ))}
+                    </div>
+                  </GlassCard>
+                </div>
+              </article>
+            </RevealOnScroll>
+          ))}
+        </div>
+
+        <RevealOnScroll className="mb-6 mt-20 flex items-center gap-3">
+          <span className="grid h-9 w-9 place-items-center rounded-xl border border-line bg-surface text-accent-b">
+            <GraduationCap size={17} />
+          </span>
+          <h3 className="font-display text-2xl font-semibold">Education</h3>
         </RevealOnScroll>
 
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-10">
-          {/* ── Experience ─────────────────────────────────── */}
-          <div>
-            <RevealOnScroll>
-              <div className="flex items-center gap-2 mb-6">
-                <Briefcase size={16} className="text-violet-400" />
-                <h3 className="font-display font-semibold text-lg">Work Experience</h3>
-              </div>
+        <div className="grid gap-4 md:grid-cols-3 lg:gap-5">
+          {education.map((ed, i) => (
+            <RevealOnScroll key={ed.id} delay={i * 0.08}>
+              <GlassCard spotlight className="flex h-full flex-col gap-3">
+                <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-subtle">
+                  <Calendar size={12} /> {ed.period}
+                </span>
+                <h4 className="font-display text-lg font-semibold leading-snug">{ed.degree}</h4>
+                <p className="text-sm leading-relaxed text-muted">{ed.institution}</p>
+              </GlassCard>
             </RevealOnScroll>
-
-            <div className="relative">
-              {/* Vertical line */}
-              <div className="absolute left-[5px] top-3 bottom-3 timeline-line" />
-
-              <div className="flex flex-col gap-8">
-                {experiences.map((exp: ExperienceType, i: number) => (
-                  <RevealOnScroll key={exp.id} delay={i * 0.1}>
-                    <div className="flex gap-5">
-                      <div className="mt-1">
-                        <TimelineDot active={exp.current} />
-                      </div>
-
-                      <GlassCard spotlight hover padding="md" className="flex-1">
-                        <div className="flex flex-wrap items-start justify-between gap-2 mb-2">
-                          <div>
-                            <h4 className="font-display font-semibold text-base">
-                              {exp.role}
-                            </h4>
-                            <p className="text-sm text-violet-400 font-medium">
-                              {exp.company}
-                            </p>
-                          </div>
-                          {exp.current && (
-                            <span className="text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/25 font-medium">
-                              Current
-                            </span>
-                          )}
-                        </div>
-
-                        <div className="flex flex-wrap gap-3 text-xs text-[#475569] mb-3">
-                          <span className="flex items-center gap-1">
-                            <Calendar size={11} />
-                            {exp.startDate} – {exp.endDate}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MapPin size={11} />
-                            {exp.location}
-                          </span>
-                        </div>
-
-                        <ul className="space-y-1.5 mb-4">
-                          {exp.bullets.map((b: string, j: number) => (
-                            <li key={j} className="flex gap-2 text-sm text-[#94a3b8]">
-                              <span className="text-violet-400 mt-1 flex-shrink-0">▸</span>
-                              {b}
-                            </li>
-                          ))}
-                        </ul>
-
-                        <div className="flex flex-wrap gap-2">
-                          {exp.tech.map((t: string) => (
-                            <span
-                              key={t}
-                              className="text-[11px] px-2 py-0.5 rounded bg-white/5 text-[#94a3b8] border border-white/8"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </GlassCard>
-                    </div>
-                  </RevealOnScroll>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ── Education ──────────────────────────────────── */}
-          <div>
-            <RevealOnScroll>
-              <div className="flex items-center gap-2 mb-6">
-                <GraduationCap size={16} className="text-cyan-400" />
-                <h3 className="font-display font-semibold text-lg">Education</h3>
-              </div>
-            </RevealOnScroll>
-
-            <div className="relative">
-              <div className="absolute left-[5px] top-3 bottom-3 timeline-line" />
-
-              <div className="flex flex-col gap-6">
-                {education.map((ed: EducationType, i: number) => (
-                  <RevealOnScroll key={ed.id} delay={i * 0.1}>
-                    <div className="flex gap-5">
-                      <div className="mt-1">
-                        <TimelineDot />
-                      </div>
-
-                      <GlassCard hover padding="md" className="flex-1">
-                        <h4 className="font-display font-semibold text-base mb-1">
-                          {ed.degree}
-                        </h4>
-                        <p className="text-sm text-cyan-400 mb-2">{ed.institution}</p>
-                        <div className="flex items-center gap-1 text-xs text-[#475569]">
-                          <Calendar size={11} />
-                          {ed.period}
-                        </div>
-                        {ed.grade && (
-                          <p className="text-xs text-[#94a3b8] mt-1">Grade: {ed.grade}</p>
-                        )}
-                      </GlassCard>
-                    </div>
-                  </RevealOnScroll>
-                ))}
-              </div>
-            </div>
-          </div>
+          ))}
         </div>
       </div>
     </section>

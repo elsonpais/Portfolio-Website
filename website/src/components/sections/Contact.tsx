@@ -1,247 +1,254 @@
 import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import { motion } from "framer-motion";
-import { Send, Mail, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { AlertCircle, Check, CheckCircle2, Copy, Loader2, Mail, Send } from "lucide-react";
 import { toast } from "sonner";
-import RevealOnScroll from "@/components/ui/RevealOnScroll";
 import GlassCard from "@/components/ui/GlassCard";
-import { profile, socials, type Social } from "@/data/portfolio";
-import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
+import RevealOnScroll from "@/components/ui/RevealOnScroll";
+import SectionHeading from "@/components/ui/SectionHeading";
+import SocialLinks from "@/components/ui/SocialLinks";
+import { profile } from "@/data/portfolio";
 
-const ICON_MAP: Record<string, React.ElementType> = {
-  github: FiGithub,
-  linkedin: FiLinkedin,
-  mail: FiMail,
-};
+type Status = "idle" | "loading" | "success" | "error";
+type Field = "name" | "email" | "message";
 
-type FormState = "idle" | "loading" | "success" | "error";
-
-const EMAILJS_SERVICE  = import.meta.env.VITE_EMAILJS_SERVICE  || "service_j496shp";
+const EMAILJS_SERVICE = import.meta.env.VITE_EMAILJS_SERVICE || "service_j496shp";
 const EMAILJS_TEMPLATE = import.meta.env.VITE_EMAILJS_TEMPLATE || "template_b018mm7";
-const EMAILJS_PUBLIC   = import.meta.env.VITE_EMAILJS_PUBLIC   || "GWv9kXOpOGm0LJWgR";
+const EMAILJS_PUBLIC = import.meta.env.VITE_EMAILJS_PUBLIC || "GWv9kXOpOGm0LJWgR";
+
+function validate(form: HTMLFormElement) {
+  const data = new FormData(form);
+  const name = String(data.get("name") ?? "").trim();
+  const email = String(data.get("email") ?? "").trim();
+  const message = String(data.get("message") ?? "").trim();
+  const errors: Partial<Record<Field, string>> = {};
+  if (!name) errors.name = "Please tell me your name.";
+  if (!email) errors.email = "I'll need an email to reply to.";
+  else if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = "That email doesn't look right.";
+  if (message.length < 10) errors.message = "A little more detail, please (10+ characters).";
+  return errors;
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  return (
+    <AnimatePresence>
+      {message && (
+        <motion.p
+          id={id}
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0 }}
+          className="mt-2 flex items-center gap-1.5 text-xs text-red-400"
+        >
+          <AlertCircle size={12} /> {message}
+        </motion.p>
+      )}
+    </AnimatePresence>
+  );
+}
 
 export default function Contact() {
   const formRef = useRef<HTMLFormElement>(null);
-  const [state, setState] = useState<FormState>("idle");
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<Status>("idle");
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
+  const [copied, setCopied] = useState(false);
 
-  const validate = (form: HTMLFormElement) => {
-    const errs: Record<string, string> = {};
-    const name    = (form.elements.namedItem("name") as HTMLInputElement)?.value.trim();
-    const email   = (form.elements.namedItem("email") as HTMLInputElement)?.value.trim();
-    const message = (form.elements.namedItem("message") as HTMLTextAreaElement)?.value.trim();
-
-    if (!name) errs.name = "Name is required.";
-    if (!email) errs.email = "Email is required.";
-    else if (!/\S+@\S+\.\S+/.test(email)) errs.email = "Enter a valid email address.";
-    if (!message || message.length < 10) errs.message = "Message must be at least 10 characters.";
-
-    return errs;
-  };
-
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!formRef.current) return;
-
-    const errs = validate(formRef.current);
-    if (Object.keys(errs).length) { setErrors(errs); return; }
-    setErrors({});
-    setState("loading");
-
+  const copyEmail = async () => {
     try {
-      await emailjs.sendForm(
-        EMAILJS_SERVICE,
-        EMAILJS_TEMPLATE,
-        formRef.current,
-        EMAILJS_PUBLIC
-      );
-      setState("success");
-      formRef.current.reset();
-      toast.success("Message sent! I'll get back to you soon.");
+      await navigator.clipboard.writeText(profile.email);
+      setCopied(true);
+      toast.success("Email copied to clipboard");
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      setState("error");
-      toast.error("Something went wrong. Try emailing me directly.");
+      window.location.href = `mailto:${profile.email}`;
     }
   };
 
-  const inputClass = (field: string) =>
-    `w-full bg-white/5 border rounded-xl px-4 py-3 text-sm text-white placeholder:text-[#475569] outline-none focus:ring-2 focus:ring-violet-500/50 transition-all ${
-      errors[field]
-        ? "border-red-500/50 bg-red-500/5"
-        : "border-white/10 focus:border-violet-500/50"
-    }`;
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = formRef.current;
+    if (!form) return;
+    const errs = validate(form);
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+
+    setStatus("loading");
+    try {
+      await emailjs.sendForm(EMAILJS_SERVICE, EMAILJS_TEMPLATE, form, { publicKey: EMAILJS_PUBLIC });
+      form.reset();
+      setStatus("success");
+      toast.success("Message sent — I'll get back to you soon.");
+    } catch {
+      setStatus("error");
+      toast.error("Couldn't send your message. Please email me directly.");
+    }
+  };
+
+  const clearError = (field: Field) => errors[field] && setErrors((prev) => ({ ...prev, [field]: undefined }));
 
   return (
     <section id="contact" className="section">
-      <div className="max-w-6xl mx-auto px-6">
-        <RevealOnScroll>
-          <p className="section-label">Let's Talk</p>
-          <h2 className="section-title">
-            Get in{" "}
-            <span className="gradient-text">Touch</span>
-          </h2>
-          <p className="text-[#94a3b8] text-base max-w-xl">
-            Have a project in mind, a question, or just want to say hi? My inbox is always open.
-          </p>
-        </RevealOnScroll>
+      <div className="container-x">
+        <SectionHeading
+          eyebrow="Contact"
+          title={
+            <>
+              Let's build something <span className="gradient-text">great</span>
+            </>
+          }
+          description="Have a project, a role, or just want to say hi? My inbox is always open and I usually reply within a day."
+        />
 
-        <div className="mt-12 grid grid-cols-1 lg:grid-cols-5 gap-8">
-          {/* Left panel */}
-          <RevealOnScroll delay={0.05} className="lg:col-span-2 flex flex-col gap-5">
-            <GlassCard className="flex flex-col gap-5">
+        <div className="grid gap-5 lg:grid-cols-12">
+          <RevealOnScroll className="lg:col-span-5">
+            <GlassCard spotlight padding="lg" className="flex h-full flex-col gap-8">
               <div>
-                <h3 className="font-display font-semibold text-base mb-1">Talk to me</h3>
-                <p className="text-sm text-[#94a3b8]">
-                  I'm currently at InstaGo, but always interested in hearing about interesting projects.
-                </p>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">Email</span>
+                <div className="mt-3 flex items-center gap-3">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-cyan-500 text-white">
+                    <Mail size={18} />
+                  </span>
+                  <a
+                    href={`mailto:${profile.email}`}
+                    className="min-w-0 truncate font-display text-lg font-semibold transition-colors hover:text-accent-a"
+                  >
+                    {profile.email}
+                  </a>
+                  <button
+                    type="button"
+                    onClick={copyEmail}
+                    className="icon-btn ml-auto shrink-0"
+                    aria-label="Copy email address"
+                  >
+                    {copied ? <Check size={16} className="text-emerald-500" /> : <Copy size={16} />}
+                  </button>
+                </div>
               </div>
 
-              <a
-                href={`mailto:${profile.email}`}
-                className="flex items-center gap-3 glass rounded-xl px-4 py-3 hover:border-violet-500/30 transition-colors group"
-              >
-                <div className="w-8 h-8 rounded-lg bg-violet-500/15 flex items-center justify-center flex-shrink-0">
-                  <Mail size={15} className="text-violet-400" />
-                </div>
-                <div>
-                  <p className="text-xs text-[#475569] mb-0.5">Email me at</p>
-                  <p className="text-sm text-white group-hover:text-violet-300 transition-colors">
-                    {profile.email}
-                  </p>
-                </div>
-              </a>
-
               <div>
-                <p className="text-xs text-[#475569] uppercase tracking-widest mb-3">
-                  Find me on
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">Elsewhere</span>
+                <SocialLinks className="mt-3" />
+              </div>
+
+              <div className="mt-auto rounded-2xl border border-line bg-surface p-5">
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  <span className="relative flex h-2 w-2">
+                    <span className="pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
+                    <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                  </span>
+                  Open to freelance projects
                 </p>
-                <div className="flex gap-2">
-                  {socials.map((s: Social) => {
-                    const Icon = ICON_MAP[s.icon];
-                    return (
-                      <motion.a
-                        key={s.id}
-                        href={s.url}
-                        target={s.id !== "email" ? "_blank" : undefined}
-                        rel="noopener noreferrer"
-                        aria-label={s.label}
-                        whileHover={{ scale: 1.1, y: -2 }}
-                        whileTap={{ scale: 0.95 }}
-                        className="glass rounded-xl p-2.5 text-[#94a3b8] hover:text-white transition-colors"
-                      >
-                        {Icon && <Icon size={18} />}
-                      </motion.a>
-                    );
-                  })}
-                </div>
+                <p className="mt-2 text-sm leading-relaxed text-muted">
+                  Based in {profile.location} (IST) and happy to work with teams anywhere.
+                </p>
               </div>
             </GlassCard>
           </RevealOnScroll>
 
-          {/* Form */}
-          <RevealOnScroll delay={0.1} className="lg:col-span-3">
-            <GlassCard spotlight>
-              {state === "success" ? (
-                <div className="flex flex-col items-center justify-center gap-4 py-10 text-center">
-                  <CheckCircle size={40} className="text-emerald-400" />
-                  <h3 className="font-display font-semibold text-lg">Message Sent!</h3>
-                  <p className="text-sm text-[#94a3b8]">
-                    Thanks for reaching out. I'll get back to you soon.
-                  </p>
-                  <button
-                    onClick={() => setState("idle")}
-                    className="btn-ghost text-sm py-2 px-5"
+          <RevealOnScroll delay={0.08} className="lg:col-span-7">
+            <GlassCard padding="lg" className="h-full">
+              <AnimatePresence mode="wait">
+                {status === "success" ? (
+                  <motion.div
+                    key="success"
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="flex h-full min-h-[22rem] flex-col items-center justify-center gap-4 text-center"
                   >
-                    Send another
-                  </button>
-                </div>
-              ) : (
-                <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                      Name
-                    </label>
-                    <input
-                      name="name"
-                      type="text"
-                      placeholder="Your name"
-                      className={inputClass("name")}
-                    />
-                    {errors.name && (
-                      <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                        <AlertCircle size={11} />
-                        {errors.name}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                      Email
-                    </label>
-                    <input
-                      name="email"
-                      type="email"
-                      placeholder="your@email.com"
-                      className={inputClass("email")}
-                    />
-                    {errors.email && (
-                      <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                        <AlertCircle size={11} />
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#94a3b8] mb-1.5">
-                      Message
-                    </label>
-                    <textarea
-                      name="message"
-                      rows={5}
-                      placeholder="Tell me about your project or just say hi..."
-                      className={inputClass("message")}
-                      style={{ resize: "none" }}
-                    />
-                    {errors.message && (
-                      <p className="mt-1 text-xs text-red-400 flex items-center gap-1">
-                        <AlertCircle size={11} />
-                        {errors.message}
-                      </p>
-                    )}
-                  </div>
-
-                  <motion.button
-                    type="submit"
-                    disabled={state === "loading"}
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
-                    className="btn-accent w-full flex items-center justify-center gap-2 disabled:opacity-60"
+                    <CheckCircle2 size={48} className="text-emerald-500" />
+                    <h3 className="font-display text-2xl font-semibold">Message sent!</h3>
+                    <p className="max-w-sm text-muted">Thanks for reaching out. I'll get back to you as soon as I can.</p>
+                    <button type="button" onClick={() => setStatus("idle")} className="btn btn-ghost mt-2">
+                      Send another
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.form
+                    key="form"
+                    ref={formRef}
+                    onSubmit={onSubmit}
+                    noValidate
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="flex flex-col gap-5"
                   >
-                    {state === "loading" ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin" />
-                        Sending…
-                      </>
-                    ) : (
-                      <>
-                        <Send size={16} />
-                        Send Message
-                      </>
-                    )}
-                  </motion.button>
+                    <div className="grid gap-5 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="name" className="mb-2 block text-sm font-medium">
+                          Name
+                        </label>
+                        <input
+                          id="name"
+                          name="name"
+                          autoComplete="name"
+                          placeholder="Jane Doe"
+                          className="field"
+                          aria-invalid={!!errors.name}
+                          aria-describedby="name-error"
+                          onChange={() => clearError("name")}
+                        />
+                        <FieldError id="name-error" message={errors.name} />
+                      </div>
+                      <div>
+                        <label htmlFor="email" className="mb-2 block text-sm font-medium">
+                          Email
+                        </label>
+                        <input
+                          id="email"
+                          name="email"
+                          type="email"
+                          autoComplete="email"
+                          placeholder="jane@company.com"
+                          className="field"
+                          aria-invalid={!!errors.email}
+                          aria-describedby="email-error"
+                          onChange={() => clearError("email")}
+                        />
+                        <FieldError id="email-error" message={errors.email} />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="message" className="mb-2 block text-sm font-medium">
+                        Message
+                      </label>
+                      <textarea
+                        id="message"
+                        name="message"
+                        rows={6}
+                        placeholder="Tell me a bit about your project, timeline and budget…"
+                        className="field resize-none"
+                        aria-invalid={!!errors.message}
+                        aria-describedby="message-error"
+                        onChange={() => clearError("message")}
+                      />
+                      <FieldError id="message-error" message={errors.message} />
+                    </div>
 
-                  {state === "error" && (
-                    <p className="text-sm text-red-400 text-center">
-                      Something went wrong. Email me directly at{" "}
-                      <a href={`mailto:${profile.email}`} className="underline">
-                        {profile.email}
-                      </a>
-                    </p>
-                  )}
-                </form>
-              )}
+                    <div className="flex flex-col-reverse items-stretch justify-between gap-4 sm:flex-row sm:items-center">
+                      <p className="text-xs text-subtle">
+                        {status === "error" ? (
+                          <span className="text-red-400">Something went wrong — try emailing me directly.</span>
+                        ) : (
+                          "I'll only use your email to reply."
+                        )}
+                      </p>
+                      <button type="submit" disabled={status === "loading"} className="btn btn-accent disabled:opacity-60">
+                        {status === "loading" ? (
+                          <>
+                            <Loader2 size={16} className="animate-spin" /> Sending…
+                          </>
+                        ) : (
+                          <>
+                            <Send size={16} /> Send message
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </motion.form>
+                )}
+              </AnimatePresence>
             </GlassCard>
           </RevealOnScroll>
         </div>

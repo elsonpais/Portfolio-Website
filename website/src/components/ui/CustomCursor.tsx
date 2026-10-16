@@ -1,71 +1,61 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useMotionValue, useSpring } from "framer-motion";
+
+const INTERACTIVE = "a, button, [role='button'], input, textarea, label";
 
 export default function CustomCursor() {
-  const [pos, setPos] = useState({ x: -100, y: -100 });
-  const [dotPos, setDotPos] = useState({ x: -100, y: -100 });
-  const [isHover, setIsHover] = useState(false);
+  const [enabled] = useState(
+    () =>
+      typeof window !== "undefined" &&
+      window.matchMedia("(pointer: fine)").matches &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+  const [hovering, setHovering] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  const x = useMotionValue(-100);
+  const y = useMotionValue(-100);
+  const ringX = useSpring(x, { stiffness: 350, damping: 30, mass: 0.5 });
+  const ringY = useSpring(y, { stiffness: 350, damping: 30, mass: 0.5 });
 
   useEffect(() => {
-    const onMove = (e: MouseEvent) => {
-      setDotPos({ x: e.clientX, y: e.clientY });
+    if (!enabled) return;
+    const onMove = (e: PointerEvent) => {
+      x.set(e.clientX);
+      y.set(e.clientY);
+      setVisible(true);
     };
-    window.addEventListener("mousemove", onMove);
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
-
-  useEffect(() => {
-    let raf: number;
-    let current = { x: -100, y: -100 };
-
-    const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-
-    const animate = () => {
-      current.x = lerp(current.x, dotPos.x, 0.12);
-      current.y = lerp(current.y, dotPos.y, 0.12);
-      setPos({ ...current });
-      raf = requestAnimationFrame(animate);
+    const onOver = (e: PointerEvent) => {
+      setHovering(!!(e.target as Element | null)?.closest?.(INTERACTIVE));
     };
-    raf = requestAnimationFrame(animate);
-    return () => cancelAnimationFrame(raf);
-  }, [dotPos]);
+    const onLeave = () => setVisible(false);
 
-  useEffect(() => {
-    const addHover = () => setIsHover(true);
-    const removeHover = () => setIsHover(false);
-    const els = document.querySelectorAll("a, button, [role='button']");
-    els.forEach((el) => {
-      el.addEventListener("mouseenter", addHover);
-      el.addEventListener("mouseleave", removeHover);
-    });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerover", onOver, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
     return () => {
-      els.forEach((el) => {
-        el.removeEventListener("mouseenter", addHover);
-        el.removeEventListener("mouseleave", removeHover);
-      });
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerover", onOver);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
-  });
+  }, [enabled, x, y]);
 
-  // Only show on desktop
-  if (typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches) {
-    return null;
-  }
+  if (!enabled) return null;
 
   return (
     <>
       <motion.div
-        className="custom-cursor"
-        style={{
-          left: pos.x - 10,
-          top: pos.y - 10,
-          scale: isHover ? 1.8 : 1,
-          opacity: isHover ? 0.6 : 0.9,
-        }}
-        transition={{ scale: { duration: 0.2 } }}
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[80] h-8 w-8 rounded-full border border-accent-a/60"
+        style={{ x: ringX, y: ringY, translateX: "-50%", translateY: "-50%" }}
+        animate={{ scale: hovering ? 1.6 : 1, opacity: visible ? 1 : 0 }}
+        transition={{ duration: 0.2 }}
       />
-      <div
-        className="custom-cursor-dot"
-        style={{ left: dotPos.x - 2, top: dotPos.y - 2 }}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none fixed left-0 top-0 z-[80] h-1.5 w-1.5 rounded-full bg-accent-a"
+        style={{ x, y, translateX: "-50%", translateY: "-50%" }}
+        animate={{ opacity: visible && !hovering ? 1 : 0 }}
       />
     </>
   );

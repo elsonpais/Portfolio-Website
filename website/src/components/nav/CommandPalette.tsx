@@ -1,130 +1,156 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Search, Hash, Mail, FileText, X } from "lucide-react";
-import { profile } from "@/data/portfolio";
+import { CornerDownLeft, FileText, Hash, Mail, Search } from "lucide-react";
+import { FiGithub, FiLinkedin } from "react-icons/fi";
+import clsx from "clsx";
+import { profile, socials } from "@/data/portfolio";
 
-const COMMANDS = [
-  { id: "home",       label: "Go to Home",       href: "#home",       icon: Hash },
-  { id: "about",      label: "Go to About",      href: "#about",      icon: Hash },
-  { id: "experience", label: "Go to Experience", href: "#experience", icon: Hash },
-  { id: "projects",   label: "Go to Projects",   href: "#projects",   icon: Hash },
-  { id: "skills",     label: "Go to Skills",     href: "#skills",     icon: Hash },
-  { id: "contact",    label: "Go to Contact",    href: "#contact",    icon: Hash },
-  { id: "email",      label: "Send me an email", href: `mailto:${profile.email}`, icon: Mail },
-  { id: "cv",         label: "Download CV",       href: profile.cvUrl, icon: FileText },
+type Cmd = {
+  id: string;
+  label: string;
+  group: "Navigate" | "Links";
+  icon: React.ElementType;
+  run: { section: string } | { href: string; download?: boolean };
+};
+
+const SECTIONS = ["home", "about", "experience", "projects", "skills", "contact"];
+
+const COMMANDS: Cmd[] = [
+  ...SECTIONS.map<Cmd>((s) => ({
+    id: s,
+    label: s[0].toUpperCase() + s.slice(1),
+    group: "Navigate",
+    icon: Hash,
+    run: { section: s },
+  })),
+  { id: "cv", label: "Download CV", group: "Links", icon: FileText, run: { href: profile.cvUrl, download: true } },
+  { id: "email", label: "Send an email", group: "Links", icon: Mail, run: { href: `mailto:${profile.email}` } },
+  { id: "github", label: "GitHub", group: "Links", icon: FiGithub, run: { href: socials.find((s) => s.id === "github")!.url } },
+  { id: "linkedin", label: "LinkedIn", group: "Links", icon: FiLinkedin, run: { href: socials.find((s) => s.id === "linkedin")!.url } },
 ];
 
 interface Props {
   open: boolean;
   onClose: () => void;
-  onNavigate: (href: string) => void;
+  onNavigate: (id: string) => void;
 }
 
 export default function CommandPalette({ open, onClose, onNavigate }: Props) {
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
 
-  const filtered = COMMANDS.filter((c) =>
-    c.label.toLowerCase().includes(query.toLowerCase())
+  const filtered = useMemo(
+    () => COMMANDS.filter((c) => c.label.toLowerCase().includes(query.trim().toLowerCase())),
+    [query]
   );
 
+  useEffect(() => setCursor(0), [query]);
   useEffect(() => {
-    setCursor(0);
-  }, [query, open]);
+    if (!open) setQuery("");
+  }, [open]);
+
+  const select = (cmd: Cmd) => {
+    onClose();
+    if ("section" in cmd.run) {
+      onNavigate(cmd.run.section);
+    } else if (cmd.run.download) {
+      const a = document.createElement("a");
+      a.href = cmd.run.href;
+      a.download = "Elson Pais Resume.pdf";
+      a.click();
+    } else if (cmd.run.href.startsWith("mailto:")) {
+      window.location.href = cmd.run.href;
+    } else {
+      window.open(cmd.run.href, "_blank", "noopener,noreferrer");
+    }
+  };
 
   useEffect(() => {
-    if (!open) { setQuery(""); return; }
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") { onClose(); }
-      if (e.key === "ArrowDown") { e.preventDefault(); setCursor((c) => Math.min(c + 1, filtered.length - 1)); }
-      if (e.key === "ArrowUp")   { e.preventDefault(); setCursor((c) => Math.max(c - 1, 0)); }
-      if (e.key === "Enter" && filtered[cursor]) {
-        handleSelect(filtered[cursor]);
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setCursor((c) => Math.min(c + 1, filtered.length - 1));
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setCursor((c) => Math.max(c - 1, 0));
+      } else if (e.key === "Enter" && filtered[cursor]) {
+        e.preventDefault();
+        select(filtered[cursor]);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, cursor, filtered]);
+  });
 
-  const handleSelect = (cmd: typeof COMMANDS[0]) => {
-    onClose();
-    if (cmd.href.startsWith("#")) {
-      onNavigate(cmd.href);
-    } else {
-      window.open(cmd.href, "_blank");
-    }
-  };
+  let lastGroup = "";
 
   return (
     <AnimatePresence>
       {open && (
-        <>
-          {/* Backdrop */}
+        <motion.div
+          className="fixed inset-0 z-[90] flex items-start justify-center bg-black/50 px-4 pt-[15vh] backdrop-blur-sm"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          onClick={onClose}
+        >
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
-            onClick={onClose}
-          />
-
-          {/* Palette */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: -10 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Command palette"
+            initial={{ opacity: 0, scale: 0.96, y: -8 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: -10 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed top-[20%] left-1/2 -translate-x-1/2 z-50 w-full max-w-md glass rounded-2xl border border-white/10 overflow-hidden shadow-2xl"
+            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            transition={{ duration: 0.18 }}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-lg overflow-hidden rounded-2xl border border-line-strong bg-elevated shadow-2xl"
           >
-            {/* Search input */}
-            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-white/8">
-              <Search size={16} className="text-[#94a3b8] flex-shrink-0" />
+            <div className="flex items-center gap-3 border-b border-line px-4">
+              <Search size={16} className="shrink-0 text-subtle" />
               <input
                 autoFocus
-                type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Type a command..."
-                className="flex-1 bg-transparent text-sm text-white placeholder:text-[#475569] outline-none"
+                placeholder="Search sections and links…"
+                className="h-14 flex-1 bg-transparent text-sm text-fg outline-none placeholder:text-subtle"
               />
-              <button onClick={onClose} className="text-[#475569] hover:text-white">
-                <X size={14} />
-              </button>
+              <kbd className="rounded-md border border-line px-1.5 py-0.5 text-[10px] text-subtle">ESC</kbd>
             </div>
 
-            {/* Results */}
-            <ul className="py-2 max-h-72 overflow-y-auto">
-              {filtered.length === 0 && (
-                <li className="px-4 py-6 text-sm text-center text-[#475569]">No results</li>
-              )}
+            <ul className="max-h-80 overflow-y-auto p-2">
+              {filtered.length === 0 && <li className="px-3 py-8 text-center text-sm text-subtle">No results</li>}
               {filtered.map((cmd, i) => {
                 const Icon = cmd.icon;
+                const header = cmd.group !== lastGroup ? cmd.group : null;
+                lastGroup = cmd.group;
                 return (
                   <li key={cmd.id}>
+                    {header && (
+                      <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-subtle">
+                        {header}
+                      </p>
+                    )}
                     <button
-                      onClick={() => handleSelect(cmd)}
-                      onMouseEnter={() => setCursor(i)}
-                      className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm text-left transition-colors ${
-                        cursor === i
-                          ? "bg-white/8 text-white"
-                          : "text-[#94a3b8] hover:bg-white/5 hover:text-white"
-                      }`}
+                      type="button"
+                      onClick={() => select(cmd)}
+                      onMouseMove={() => setCursor(i)}
+                      className={clsx(
+                        "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm transition-colors",
+                        cursor === i ? "bg-surface-hover text-fg" : "text-muted"
+                      )}
                     >
-                      <Icon size={15} className="flex-shrink-0 text-[#a78bfa]" />
-                      {cmd.label}
+                      <Icon size={15} className="shrink-0 text-accent-a" />
+                      <span className="flex-1">{cmd.label}</span>
+                      {cursor === i && <CornerDownLeft size={13} className="text-subtle" />}
                     </button>
                   </li>
                 );
               })}
             </ul>
-
-            <div className="px-4 py-2.5 border-t border-white/8 flex items-center gap-4 text-[10px] text-[#475569]">
-              <span>↑↓ navigate</span>
-              <span>↵ select</span>
-              <span>esc close</span>
-            </div>
           </motion.div>
-        </>
+        </motion.div>
       )}
     </AnimatePresence>
   );

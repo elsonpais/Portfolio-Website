@@ -1,5 +1,4 @@
-import { motion, useInView } from "framer-motion";
-import { useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
 
 interface Props {
   children: React.ReactNode;
@@ -8,32 +7,24 @@ interface Props {
   className?: string;
 }
 
-export default function RevealOnScroll({
-  children,
-  delay = 0,
-  direction = "up",
-  className,
-}: Props) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
+const OFFSET = 24;
 
-  const variants = {
-    hidden: {
-      opacity: 0,
-      y: direction === "up" ? 30 : 0,
-      x: direction === "left" ? -30 : direction === "right" ? 30 : 0,
-    },
-    visible: { opacity: 1, y: 0, x: 0 },
+export default function RevealOnScroll({ children, delay = 0, direction = "up", className }: Props) {
+  const reduce = useReducedMotion();
+
+  const hidden = {
+    opacity: 0,
+    y: direction === "up" ? OFFSET : 0,
+    x: direction === "left" ? -OFFSET : direction === "right" ? OFFSET : 0,
   };
 
   return (
     <motion.div
-      ref={ref}
       className={className}
-      initial="hidden"
-      animate={inView ? "visible" : "hidden"}
-      variants={variants}
-      transition={{ duration: 0.55, delay, ease: "easeOut" }}
+      initial={reduce ? false : hidden}
+      whileInView={{ opacity: 1, x: 0, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -80px 0px" }}
+      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] as const }}
     >
       {children}
     </motion.div>

@@ -1,190 +1,180 @@
-import { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Command } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Command, Menu, X } from "lucide-react";
+import clsx from "clsx";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import CommandPalette from "@/components/nav/CommandPalette";
+import { scrollToId } from "@/lib/scroll";
 
 const NAV_LINKS = [
-  { href: "#home", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#experience", label: "Experience" },
-  { href: "#projects", label: "Projects" },
-  { href: "#skills", label: "Skills" },
-  { href: "#contact", label: "Contact" },
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "contact", label: "Contact" },
 ];
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [active, setActive] = useState("home");
   const [cmdOpen, setCmdOpen] = useState(false);
 
-  // Scroll shadow
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll-spy via IntersectionObserver
   useEffect(() => {
-    const ids = NAV_LINKS.map((l) => l.href.replace("#", ""));
-    const observers: IntersectionObserver[] = [];
-
+    const ids = ["home", ...NAV_LINKS.map((l) => l.id)];
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActive(entry.target.id);
+        });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
     ids.forEach((id) => {
       const el = document.getElementById(id);
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) setActiveSection(id);
-        },
-        { rootMargin: "-40% 0px -55% 0px" }
-      );
-      obs.observe(el);
-      observers.push(obs);
+      if (el) observer.observe(el);
     });
-
-    return () => observers.forEach((o) => o.disconnect());
+    return () => observer.disconnect();
   }, []);
 
-  // Ctrl+K to open command palette
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "k") {
-        e.preventDefault();
-        setCmdOpen((v) => !v);
-      }
-    },
-    []
-  );
+  const onKeyDown = useCallback((e: KeyboardEvent) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      setCmdOpen((v) => !v);
+    }
+  }, []);
 
   useEffect(() => {
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [handleKeyDown]);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [onKeyDown]);
 
-  const scrollTo = (href: string) => {
-    const el = document.querySelector(href);
-    el?.scrollIntoView({ behavior: "smooth" });
-    setOpen(false);
+  const go = (id: string) => {
+    setMenuOpen(false);
+    scrollToId(id);
   };
 
   return (
     <>
       <motion.header
-        initial={{ y: -80, opacity: 0 }}
+        initial={{ y: -40, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-          scrolled
-            ? "py-3 glass border-b border-white/5 shadow-lg shadow-black/20"
-            : "py-5 bg-transparent"
-        }`}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] as const }}
+        className="fixed inset-x-0 top-0 z-50 pt-3 sm:pt-4"
       >
-        <nav className="max-w-6xl mx-auto px-6 flex items-center justify-between">
-          {/* Logo */}
-          <a
-            href="#home"
-            onClick={(e) => { e.preventDefault(); scrollTo("#home"); }}
-            className="font-display font-bold text-xl tracking-tight"
+        <div className="container-x">
+          <nav
+            className={clsx(
+              "flex h-14 items-center justify-between rounded-2xl pl-4 pr-2 transition-all duration-300 sm:pl-5",
+              scrolled || menuOpen
+                ? "glass shadow-[0_8px_32px_-12px_rgb(0_0_0_/_0.35)]"
+                : "border border-transparent"
+            )}
           >
-            <span className="gradient-text">EP</span>
-            <span className="text-white/80">.</span>
-          </a>
+            <a
+              href="#home"
+              onClick={(e) => {
+                e.preventDefault();
+                go("home");
+              }}
+              className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight"
+              aria-label="Elson Pais — back to top"
+            >
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-sm text-white shadow-lg shadow-violet-900/30">
+                EP
+              </span>
+              <span className="hidden sm:inline">Elson Pais</span>
+            </a>
 
-          {/* Desktop links */}
-          <ul className="hidden md:flex items-center gap-1">
-            {NAV_LINKS.map((link) => {
-              const id = link.href.replace("#", "");
-              const isActive = activeSection === id;
-              return (
-                <li key={link.href}>
+            <ul className="hidden items-center gap-1 md:flex">
+              {NAV_LINKS.map((link) => (
+                <li key={link.id}>
                   <a
-                    href={link.href}
-                    onClick={(e) => { e.preventDefault(); scrollTo(link.href); }}
-                    className={`relative px-4 py-2 text-sm font-medium rounded-lg transition-colors ${
-                      isActive
-                        ? "text-white"
-                        : "text-[#94a3b8] hover:text-white"
-                    }`}
+                    href={`#${link.id}`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      go(link.id);
+                    }}
+                    className={clsx(
+                      "relative block rounded-xl px-4 py-2 text-sm font-medium transition-colors",
+                      active === link.id ? "text-fg" : "text-muted hover:text-fg"
+                    )}
                   >
-                    {isActive && (
+                    {active === link.id && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 glass rounded-lg"
-                        transition={{ type: "spring", bounce: 0.25, duration: 0.4 }}
+                        className="absolute inset-0 rounded-xl border border-line bg-surface-hover"
+                        transition={{ type: "spring", bounce: 0.2, duration: 0.45 }}
                       />
                     )}
-                    <span className="relative z-10">{link.label}</span>
+                    <span className="relative">{link.label}</span>
                   </a>
                 </li>
-              );
-            })}
-          </ul>
-
-          {/* Right actions */}
-          <div className="flex items-center gap-2">
-            {/* Ctrl+K button */}
-            <button
-              onClick={() => setCmdOpen(true)}
-              className="hidden md:flex items-center gap-2 glass rounded-xl px-3 py-2 text-xs text-[#94a3b8] hover:text-white transition-colors"
-            >
-              <Command size={13} />
-              <span>K</span>
-            </button>
-
-            <ThemeToggle />
-
-            {/* Mobile menu toggle */}
-            <button
-              className="md:hidden glass rounded-xl p-2.5 text-[#94a3b8] hover:text-white transition-colors"
-              onClick={() => setOpen((v) => !v)}
-              aria-label="Toggle menu"
-            >
-              {open ? <X size={18} /> : <Menu size={18} />}
-            </button>
-          </div>
-        </nav>
-      </motion.header>
-
-      {/* Mobile Menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -20 }}
-            transition={{ duration: 0.25 }}
-            className="fixed top-[70px] left-4 right-4 z-40 glass rounded-2xl p-6 border border-white/10"
-          >
-            <ul className="flex flex-col gap-2">
-              {NAV_LINKS.map((link, i) => (
-                <motion.li
-                  key={link.href}
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: i * 0.05 }}
-                >
-                  <a
-                    href={link.href}
-                    onClick={(e) => { e.preventDefault(); scrollTo(link.href); }}
-                    className={`block px-4 py-3 rounded-xl text-sm font-medium transition-colors ${
-                      activeSection === link.href.replace("#", "")
-                        ? "text-white bg-white/8"
-                        : "text-[#94a3b8] hover:text-white hover:bg-white/5"
-                    }`}
-                  >
-                    {link.label}
-                  </a>
-                </motion.li>
               ))}
             </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
 
-      {/* Command Palette */}
-      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} onNavigate={scrollTo} />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setCmdOpen(true)}
+                className="hidden h-10 items-center gap-1.5 rounded-xl border border-line bg-surface px-3 text-xs font-medium text-muted transition-colors hover:border-line-strong hover:text-fg lg:inline-flex"
+                aria-label="Open command palette"
+              >
+                <Command size={13} /> K
+              </button>
+              <ThemeToggle />
+              <button
+                type="button"
+                className="icon-btn md:hidden"
+                onClick={() => setMenuOpen((v) => !v)}
+                aria-label={menuOpen ? "Close menu" : "Open menu"}
+                aria-expanded={menuOpen}
+              >
+                {menuOpen ? <X size={18} /> : <Menu size={18} />}
+              </button>
+            </div>
+          </nav>
+
+          <AnimatePresence>
+            {menuOpen && (
+              <motion.ul
+                initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                transition={{ duration: 0.2 }}
+                className="glass mt-2 flex flex-col gap-1 rounded-2xl p-2 md:hidden"
+              >
+                {NAV_LINKS.map((link) => (
+                  <li key={link.id}>
+                    <a
+                      href={`#${link.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        go(link.id);
+                      }}
+                      className={clsx(
+                        "block rounded-xl px-4 py-3 text-sm font-medium transition-colors",
+                        active === link.id ? "bg-surface-hover text-fg" : "text-muted hover:text-fg"
+                      )}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </motion.ul>
+            )}
+          </AnimatePresence>
+        </div>
+      </motion.header>
+
+      <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} onNavigate={go} />
     </>
   );
 }

@@ -1,4 +1,3 @@
-import "./index.css";
 import { Toaster } from "sonner";
 import Navbar from "@/components/nav/Navbar";
 import Hero from "@/components/sections/Hero";
@@ -14,12 +13,12 @@ import CustomCursor from "@/components/ui/CustomCursor";
 export default function App() {
   return (
     <>
-      {/* Ambient effects */}
       <ScrollProgress />
       <CustomCursor />
-      <div className="gradient-mesh" aria-hidden="true" />
+      <div className="gradient-mesh" aria-hidden="true">
+        <div className="grid-pattern" />
+      </div>
 
-      {/* Layout */}
       <Navbar />
 
       <main>
@@ -33,15 +32,13 @@ export default function App() {
 
       <Footer />
 
-      {/* Toast notifications */}
       <Toaster
         position="bottom-right"
         toastOptions={{
           style: {
-            background: "rgba(15,15,24,0.95)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            color: "#f8fafc",
-            backdropFilter: "blur(20px)",
+            background: "var(--bg-elevated)",
+            border: "1px solid var(--line-strong)",
+            color: "var(--fg)",
           },
         }}
       />

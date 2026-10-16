@@ -1,62 +1,77 @@
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { Star, GitFork, BookOpen } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
+import { FiGithub } from "react-icons/fi";
 import { profile } from "@/data/portfolio";
 
-interface GHStats {
+interface GHUser {
   public_repos: number;
   followers: number;
-  following: number;
+  html_url: string;
 }
 
-interface Props {
-  className?: string;
-}
-
-export default function GitHubStats({ className }: Props) {
-  const [stats, setStats] = useState<GHStats | null>(null);
-  const [loading, setLoading] = useState(true);
+export default function GitHubStats() {
+  const [user, setUser] = useState<GHUser | null>(null);
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
 
   useEffect(() => {
-    fetch(`https://api.github.com/users/${profile.githubUsername}`)
-      .then((r) => r.json())
-      .then((data: GHStats) => { setStats(data); setLoading(false); })
-      .catch(() => setLoading(false));
+    const controller = new AbortController();
+    fetch(`https://api.github.com/users/${profile.githubUsername}`, { signal: controller.signal })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((data: GHUser) => {
+        setUser(data);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("error");
+      });
+    return () => controller.abort();
   }, []);
 
-  if (loading) {
-    return (
-      <div className={`flex gap-4 ${className}`}>
-        {[1, 2, 3].map((i) => (
-          <div key={i} className="h-12 flex-1 rounded-xl glass animate-pulse" />
-        ))}
-      </div>
-    );
-  }
-
-  if (!stats) return null;
-
-  const items = [
-    { icon: BookOpen, label: "Repos",     value: stats.public_repos },
-    { icon: Star,     label: "Followers", value: stats.followers },
-    { icon: GitFork,  label: "Following", value: stats.following },
-  ];
+  const profileUrl = user?.html_url ?? `https://github.com/${profile.githubUsername}`;
 
   return (
-    <div className={`flex gap-3 ${className}`}>
-      {items.map((item, i) => (
-        <motion.div
-          key={item.label}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: i * 0.08 }}
-          className="flex-1 glass rounded-xl px-3 py-2.5 text-center"
-        >
-          <item.icon size={13} className="text-violet-400 mx-auto mb-1" />
-          <p className="text-sm font-semibold gradient-text">{item.value}</p>
-          <p className="text-[10px] text-[#475569]">{item.label}</p>
-        </motion.div>
-      ))}
-    </div>
+    <a
+      href={profileUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group flex h-full flex-col justify-between gap-6"
+    >
+      <div className="flex items-center justify-between">
+        <span className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-subtle">
+          <FiGithub size={14} /> GitHub
+        </span>
+        <ArrowUpRight
+          size={16}
+          className="text-subtle transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-fg"
+        />
+      </div>
+
+      {status === "loading" && (
+        <div className="grid grid-cols-2 gap-3">
+          <div className="h-14 animate-pulse rounded-xl bg-surface-hover" />
+          <div className="h-14 animate-pulse rounded-xl bg-surface-hover" />
+        </div>
+      )}
+
+      {status === "ready" && user && (
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <p className="font-display text-3xl font-bold">{user.public_repos}</p>
+            <p className="text-sm text-muted">Public repos</p>
+          </div>
+          <div>
+            <p className="font-display text-3xl font-bold">{user.followers}</p>
+            <p className="text-sm text-muted">Followers</p>
+          </div>
+        </div>
+      )}
+
+      {status === "error" && (
+        <p className="text-sm text-muted">
+          Browse my repositories and side projects{" "}
+          <span className="font-medium text-fg">@{profile.githubUsername}</span>
+        </p>
+      )}
+    </a>
   );
 }

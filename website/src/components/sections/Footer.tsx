@@ -1,91 +1,63 @@
-import { Heart, ArrowUp } from "lucide-react";
-import { motion } from "framer-motion";
-import { socials, profile, type Social } from "@/data/portfolio";
-import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
+import { ArrowUp } from "lucide-react";
+import SocialLinks from "@/components/ui/SocialLinks";
+import { profile } from "@/data/portfolio";
+import { scrollToId } from "@/lib/scroll";
 
-const ICON_MAP: Record<string, React.ElementType> = {
-  github: FiGithub,
-  linkedin: FiLinkedin,
-  mail: FiMail,
-};
-
-const NAV_LINKS = ["#about", "#experience", "#projects", "#skills", "#contact"];
-const NAV_LABELS = ["About", "Experience", "Projects", "Skills", "Contact"];
+const LINKS = [
+  { id: "about", label: "About" },
+  { id: "experience", label: "Experience" },
+  { id: "projects", label: "Projects" },
+  { id: "skills", label: "Skills" },
+  { id: "contact", label: "Contact" },
+];
 
 export default function Footer() {
-  const scrollTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
-
   return (
-    <footer className="relative z-10 border-t border-white/5 py-10">
-      <div className="max-w-6xl mx-auto px-6">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          {/* Logo */}
-          <a
-            href="#home"
-            onClick={(e) => { e.preventDefault(); scrollTop(); }}
-            className="font-display font-bold text-xl"
-          >
-            <span className="gradient-text">EP</span>
-            <span className="text-white/80">.</span>
-          </a>
+    <footer className="relative z-[1] border-t border-line">
+      <div className="container-x flex flex-col gap-10 py-12">
+        <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+          <div className="flex flex-col gap-2">
+            <span className="flex items-center gap-2.5 font-display text-lg font-bold">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-sm text-white">
+                EP
+              </span>
+              {profile.name}
+            </span>
+            <p className="text-sm text-muted">Android & frontend developer in {profile.location}.</p>
+          </div>
 
-          {/* Nav */}
-          <nav className="flex flex-wrap justify-center gap-x-6 gap-y-2">
-            {NAV_LINKS.map((href, i) => (
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
+            {LINKS.map((l) => (
               <a
-                key={href}
-                href={href}
+                key={l.id}
+                href={`#${l.id}`}
                 onClick={(e) => {
                   e.preventDefault();
-                  document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+                  scrollToId(l.id);
                 }}
-                className="text-sm text-[#94a3b8] hover:text-white transition-colors"
+                className="text-sm text-muted transition-colors hover:text-fg"
               >
-                {NAV_LABELS[i]}
+                {l.label}
               </a>
             ))}
           </nav>
-
-          {/* Socials + scroll up */}
-          <div className="flex items-center gap-2">
-            {socials.map((s: Social) => {
-              const Icon = ICON_MAP[s.icon];
-              return (
-                <a
-                  key={s.id}
-                  href={s.url}
-                  target={s.id !== "email" ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="text-[#475569] hover:text-white transition-colors p-1.5"
-                >
-                  {Icon && <Icon size={16} />}
-                </a>
-              );
-            })}
-            <motion.button
-              onClick={scrollTop}
-              whileHover={{ scale: 1.1, y: -2 }}
-              whileTap={{ scale: 0.95 }}
-              className="ml-2 glass rounded-lg p-2 text-[#94a3b8] hover:text-white transition-colors"
-              aria-label="Scroll to top"
-            >
-              <ArrowUp size={15} />
-            </motion.button>
-          </div>
         </div>
 
-        <div className="mt-8 pt-6 border-t border-white/5 text-center">
-          <p className="text-xs text-[#475569] flex items-center justify-center gap-1.5">
-            Designed &amp; built by{" "}
-            <span className="text-[#94a3b8] font-medium">{profile.name}</span>
-            <span className="mx-1">·</span>
-            Made with{" "}
-            <Heart size={11} className="text-red-400 inline mx-0.5" />
-            in Mumbai
-            <span className="mx-1">·</span>
-            {new Date().getFullYear()}
+        <div className="flex flex-col-reverse items-start justify-between gap-6 border-t border-line pt-8 sm:flex-row sm:items-center">
+          <p className="text-sm text-subtle">
+            © {new Date().getFullYear()} {profile.name}. Designed & built in Mumbai.
           </p>
+          <div className="flex items-center gap-2">
+            <SocialLinks />
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="icon-btn ml-2 hover:-translate-y-0.5"
+              aria-label="Back to top"
+            >
+              <ArrowUp size={16} />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,114 +1,118 @@
-import { useRef } from "react";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useEffect, useMemo, useRef } from "react";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, MeshDistortMaterial } from "@react-three/drei";
 import * as THREE from "three";
 
-function AnimatedSphere() {
-  const meshRef = useRef<THREE.Mesh>(null!);
-  const { mouse } = useThree();
+const pointer = { x: 0, y: 0 };
 
-  useFrame((state) => {
-    if (!meshRef.current) return;
-    // Gentle rotation
-    meshRef.current.rotation.x = state.clock.getElapsedTime() * 0.12;
-    meshRef.current.rotation.y = state.clock.getElapsedTime() * 0.18;
-    // Subtle mouse tracking
-    meshRef.current.position.x = THREE.MathUtils.lerp(
-      meshRef.current.position.x,
-      mouse.x * 0.4,
-      0.04
-    );
-    meshRef.current.position.y = THREE.MathUtils.lerp(
-      meshRef.current.position.y,
-      mouse.y * 0.3,
-      0.04
-    );
+function usePointer() {
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -((e.clientY / window.innerHeight) * 2 - 1);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, []);
+}
+
+function Core() {
+  const group = useRef<THREE.Group>(null!);
+  const shell = useRef<THREE.Mesh>(null!);
+
+  useFrame((state, delta) => {
+    const t = state.clock.getElapsedTime();
+    group.current.rotation.y = THREE.MathUtils.lerp(group.current.rotation.y, pointer.x * 0.5, 0.05);
+    group.current.rotation.x = THREE.MathUtils.lerp(group.current.rotation.x, -pointer.y * 0.35, 0.05);
+    shell.current.rotation.y += delta * 0.12;
+    shell.current.rotation.z = Math.sin(t * 0.3) * 0.2;
   });
 
   return (
-    <Float speed={1.6} rotationIntensity={0.4} floatIntensity={0.6}>
-      <mesh ref={meshRef} scale={2.4}>
-        <icosahedronGeometry args={[1, 4]} />
-        <MeshDistortMaterial
-          color="#7c3aed"
-          attach="material"
-          distort={0.35}
-          speed={2}
-          roughness={0}
-          metalness={0.15}
-          wireframe={false}
-        />
-      </mesh>
-    </Float>
+    <group ref={group}>
+      <Float speed={1.4} rotationIntensity={0.5} floatIntensity={0.8}>
+        <mesh scale={1.35}>
+          <icosahedronGeometry args={[1, 32]} />
+          <MeshDistortMaterial
+            color="#6d28d9"
+            emissive="#3b0764"
+            emissiveIntensity={0.35}
+            roughness={0.15}
+            metalness={0.4}
+            distort={0.38}
+            speed={1.8}
+          />
+        </mesh>
+        <mesh ref={shell} scale={1.95}>
+          <icosahedronGeometry args={[1, 1]} />
+          <meshBasicMaterial color="#67e8f9" wireframe transparent opacity={0.18} />
+        </mesh>
+      </Float>
+    </group>
   );
 }
 
-function Particles({ count = 80 }) {
-  const pointsRef = useRef<THREE.Points>(null!);
+function Rings() {
+  const a = useRef<THREE.Mesh>(null!);
+  const b = useRef<THREE.Mesh>(null!);
+  useFrame((_, delta) => {
+    a.current.rotation.z += delta * 0.18;
+    b.current.rotation.z -= delta * 0.12;
+  });
+  return (
+    <>
+      <mesh ref={a} rotation={[Math.PI / 2.4, 0.2, 0]} scale={2.55}>
+        <torusGeometry args={[1, 0.006, 8, 160]} />
+        <meshBasicMaterial color="#a78bfa" transparent opacity={0.45} />
+      </mesh>
+      <mesh ref={b} rotation={[Math.PI / 1.8, -0.4, 0]} scale={2.9}>
+        <torusGeometry args={[1, 0.004, 8, 160]} />
+        <meshBasicMaterial color="#22d3ee" transparent opacity={0.3} />
+      </mesh>
+    </>
+  );
+}
 
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    positions[i * 3]     = (Math.random() - 0.5) * 10;
-    positions[i * 3 + 1] = (Math.random() - 0.5) * 10;
-    positions[i * 3 + 2] = (Math.random() - 0.5) * 10;
-  }
+function Particles({ count = 220 }) {
+  const ref = useRef<THREE.Points>(null!);
+  const positions = useMemo(() => {
+    const arr = new Float32Array(count * 3);
+    for (let i = 0; i < count; i++) {
+      const r = 2.6 + Math.random() * 1.8;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      arr[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      arr[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      arr[i * 3 + 2] = r * Math.cos(phi);
+    }
+    return arr;
+  }, [count]);
 
-  useFrame((state) => {
-    if (!pointsRef.current) return;
-    pointsRef.current.rotation.y = state.clock.getElapsedTime() * 0.04;
-    pointsRef.current.rotation.x = state.clock.getElapsedTime() * 0.02;
+  useFrame((_, delta) => {
+    ref.current.rotation.y += delta * 0.03;
   });
 
   return (
-    <points ref={pointsRef}>
+    <points ref={ref}>
       <bufferGeometry>
-        <bufferAttribute
-          attach="attributes-position"
-          args={[positions, 3]}
-        />
+        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
       </bufferGeometry>
-      <pointsMaterial
-        size={0.04}
-        color="#a78bfa"
-        sizeAttenuation
-        transparent
-        opacity={0.6}
-      />
+      <pointsMaterial size={0.025} color="#c4b5fd" sizeAttenuation transparent opacity={0.7} depthWrite={false} />
     </points>
   );
 }
 
-function RingGlow() {
-  const ringRef = useRef<THREE.Mesh>(null!);
-
-  useFrame((state) => {
-    if (!ringRef.current) return;
-    ringRef.current.rotation.z = state.clock.getElapsedTime() * 0.25;
-    ringRef.current.rotation.x = Math.PI / 4 + Math.sin(state.clock.getElapsedTime() * 0.5) * 0.1;
-  });
-
-  return (
-    <mesh ref={ringRef} scale={3.2}>
-      <torusGeometry args={[1, 0.01, 8, 80]} />
-      <meshBasicMaterial color="#06b6d4" transparent opacity={0.3} />
-    </mesh>
-  );
-}
-
 export default function HeroScene() {
+  usePointer();
   return (
-    <Canvas
-      camera={{ position: [0, 0, 6], fov: 50 }}
-      style={{ width: "100%", height: "100%" }}
-      gl={{ antialias: true, alpha: true }}
-    >
-      <ambientLight intensity={0.4} />
-      <pointLight position={[5, 5, 5]} intensity={1.2} color="#7c3aed" />
-      <pointLight position={[-5, -3, 2]} intensity={0.6} color="#06b6d4" />
-
-      <AnimatedSphere />
-      <Particles count={80} />
-      <RingGlow />
+    <Canvas camera={{ position: [0, 0, 7], fov: 45 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
+      <ambientLight intensity={0.5} />
+      <directionalLight position={[4, 4, 5]} intensity={2.2} color="#c4b5fd" />
+      <pointLight position={[-4, -2, 3]} intensity={30} color="#06b6d4" />
+      <pointLight position={[3, -3, -2]} intensity={20} color="#ec4899" />
+      <Core />
+      <Rings />
+      <Particles />
     </Canvas>
   );
 }
