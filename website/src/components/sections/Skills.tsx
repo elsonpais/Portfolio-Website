@@ -5,6 +5,8 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import { skillGroups } from "@/data/portfolio";
 import { techIcons } from "@/lib/icons";
 
+const SKILL_NAMES = skillGroups.flatMap((group) => group.skills);
+
 const GROUP_ICONS: Record<string, React.ElementType> = {
   mobile: Smartphone,
   web: Code2,
@@ -30,7 +32,7 @@ function SkillTile({ name }: { name: string }) {
 }
 
 function Marquee() {
-  const names = Object.keys(techIcons);
+  const names = SKILL_NAMES.filter((name) => techIcons[name]);
   const loop = [...names, ...names];
   return (
     <div className="marquee mt-16 overflow-hidden py-2" aria-hidden="true">
@@ -56,15 +58,7 @@ export default function Skills() {
   return (
     <section id="skills" className="section">
       <div className="container-x">
-        <SectionHeading
-          eyebrow="Skills"
-          title={
-            <>
-              My <span className="gradient-text">toolkit</span>
-            </>
-          }
-          description="The languages, frameworks and tools I reach for to take an idea from sketch to production."
-        />
+        <SectionHeading eyebrow="Skills" title="Skills" />
 
         <div className="grid gap-4 md:grid-cols-2 lg:gap-5">
           {skillGroups.map((group, i) => {
@@ -78,7 +72,6 @@ export default function Skills() {
                     </span>
                     <div>
                       <h3 className="font-display text-lg font-semibold">{group.label}</h3>
-                      <p className="text-sm text-muted">{group.description}</p>
                     </div>
                   </div>
                   <div className="grid grid-cols-[repeat(auto-fill,minmax(9.5rem,1fr))] gap-2">

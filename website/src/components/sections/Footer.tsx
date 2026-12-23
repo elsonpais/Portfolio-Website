@@ -23,7 +23,7 @@ export default function Footer() {
               </span>
               {profile.name}
             </span>
-            <p className="text-sm text-muted">Android & frontend developer in {profile.location}.</p>
+            <p className="text-sm text-muted">{profile.location}</p>
           </div>
 
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 gap-y-2">
@@ -45,7 +45,7 @@ export default function Footer() {
 
         <div className="flex flex-col-reverse items-start justify-between gap-6 border-t border-line pt-8 sm:flex-row sm:items-center">
           <p className="text-sm text-subtle">
-            © {new Date().getFullYear()} {profile.name}. Designed & built in Mumbai.
+            © {new Date().getFullYear()} {profile.name}.
           </p>
           <div className="flex items-center gap-2">
             <SocialLinks />

@@ -106,7 +106,8 @@ function ProjectCard({ project, wide, onOpen }: { project: Project; wide: boolea
         <div className="flex flex-1 flex-col p-6 sm:p-7">
           <div className="mb-3 flex items-center justify-between gap-3 text-xs font-medium text-subtle">
             <span className="flex items-center gap-1.5">
-              <meta.icon size={13} /> {meta.label} · {project.year}
+              <meta.icon size={13} /> {meta.label}
+              {project.year ? ` · ${project.year}` : ""}
             </span>
             <span className="grid h-8 w-8 place-items-center rounded-full border border-line text-muted transition-all group-hover:border-accent-a group-hover:bg-accent group-hover:text-white">
               <ArrowUpRight size={15} />
@@ -117,12 +118,14 @@ function ProjectCard({ project, wide, onOpen }: { project: Project; wide: boolea
           <p className={clsx("mt-3 text-sm leading-relaxed text-muted", !wide && "line-clamp-3")}>
             {project.description}
           </p>
-          <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
-            {project.tech.slice(0, wide ? 6 : 4).map((t) => (
-              <TechChip key={t} name={t} />
-            ))}
-            {!wide && project.tech.length > 4 && <span className="chip">+{project.tech.length - 4}</span>}
-          </div>
+          {project.tech.length > 0 && (
+            <div className="mt-auto flex flex-wrap gap-1.5 pt-6">
+              {project.tech.slice(0, wide ? 6 : 4).map((t) => (
+                <TechChip key={t} name={t} />
+              ))}
+              {!wide && project.tech.length > 4 && <span className="chip">+{project.tech.length - 4}</span>}
+            </div>
+          )}
         </div>
       </motion.button>
     </motion.div>
@@ -176,7 +179,8 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
 
         <div className="p-6 sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-subtle">
-            {CATEGORY_META[project.category].label} · {project.year}
+            {CATEGORY_META[project.category].label}
+            {project.year ? ` · ${project.year}` : ""}
           </p>
           <h3 id="project-title" className="mt-2 font-display text-2xl font-bold sm:text-3xl">
             {project.title}
@@ -184,11 +188,13 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
           <p className="mt-1 font-medium text-accent-a">{project.tagline}</p>
           <p className="mt-5 leading-relaxed text-muted">{project.description}</p>
 
-          <div className="mt-6 flex flex-wrap gap-2">
-            {project.tech.map((t) => (
-              <TechChip key={t} name={t} colored />
-            ))}
-          </div>
+          {project.tech.length > 0 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {project.tech.map((t) => (
+                <TechChip key={t} name={t} colored />
+              ))}
+            </div>
+          )}
 
           <div className="mt-8 flex flex-wrap gap-3 border-t border-line pt-6">
             {project.liveUrl && (
@@ -203,7 +209,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
             )}
             {!hasLinks && (
               <p className="flex items-center gap-2 text-sm text-subtle">
-                <Lock size={14} /> Private client project — demo available on request.
+                <Lock size={14} /> Internal project
               </p>
             )}
           </div>
@@ -223,15 +229,7 @@ export default function Projects() {
     <section id="projects" className="section">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <SectionHeading
-            eyebrow="Projects"
-            title={
-              <>
-                Things I've <span className="gradient-text">shipped</span>
-              </>
-            }
-            description="A mix of production apps, client work and side projects."
-          />
+          <SectionHeading eyebrow="Projects" title="Projects" />
           <RevealOnScroll className="mb-12 md:mb-16">
             <div className="glass inline-flex rounded-2xl p-1" role="tablist" aria-label="Filter projects">
               {FILTERS.map((f) => (

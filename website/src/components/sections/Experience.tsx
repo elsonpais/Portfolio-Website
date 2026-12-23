@@ -10,15 +10,7 @@ export default function Experience() {
   return (
     <section id="experience" className="section">
       <div className="container-x">
-        <SectionHeading
-          eyebrow="Experience"
-          title={
-            <>
-              Where I've been <span className="gradient-text">building</span>
-            </>
-          }
-          description="From freelance web projects to shipping Android apps used every day in the field."
-        />
+        <SectionHeading eyebrow="Experience" title="Experience" />
 
         <div className="relative flex flex-col gap-6 lg:gap-8">
           {experiences.map((exp, i) => (
@@ -28,7 +20,7 @@ export default function Experience() {
                   <span className="font-display text-sm font-semibold">
                     {exp.startDate} — {exp.endDate}
                   </span>
-                  <span className="text-sm text-subtle">{exp.type}</span>
+                  {exp.type && <span className="text-sm text-subtle">{exp.type}</span>}
                 </div>
 
                 <div className="relative pl-8 lg:pl-10">
@@ -62,29 +54,36 @@ export default function Experience() {
 
                     <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-subtle">
                       <span className="flex items-center gap-1.5 lg:hidden">
-                        <Calendar size={13} /> {exp.startDate} — {exp.endDate} · {exp.type}
+                        <Calendar size={13} /> {exp.startDate} — {exp.endDate}
+                        {exp.type ? ` · ${exp.type}` : ""}
                       </span>
-                      <span className="flex items-center gap-1.5">
-                        <MapPin size={13} /> {exp.location}
-                      </span>
+                      {exp.location && (
+                        <span className="flex items-center gap-1.5">
+                          <MapPin size={13} /> {exp.location}
+                        </span>
+                      )}
                     </div>
 
-                    <p className="mt-5 leading-relaxed text-muted">{exp.summary}</p>
+                    {exp.summary && <p className="mt-5 leading-relaxed text-muted">{exp.summary}</p>}
 
-                    <ul className="mt-4 grid gap-2.5 md:grid-cols-2 md:gap-x-8">
-                      {exp.bullets.map((b) => (
-                        <li key={b} className="flex gap-3 text-sm leading-relaxed text-muted">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-br from-violet-400 to-cyan-400" />
-                          {b}
-                        </li>
-                      ))}
-                    </ul>
+                    {exp.bullets.length > 0 && (
+                      <ul className="mt-4 grid gap-2.5">
+                        {exp.bullets.map((b) => (
+                          <li key={b} className="flex gap-3 text-sm leading-relaxed text-muted">
+                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-gradient-to-br from-violet-400 to-cyan-400" />
+                            {b}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
 
-                    <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
-                      {exp.tech.map((t) => (
-                        <TechChip key={t} name={t} colored />
-                      ))}
-                    </div>
+                    {exp.tech.length > 0 && (
+                      <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
+                        {exp.tech.map((t) => (
+                          <TechChip key={t} name={t} colored />
+                        ))}
+                      </div>
+                    )}
                   </GlassCard>
                 </div>
               </article>

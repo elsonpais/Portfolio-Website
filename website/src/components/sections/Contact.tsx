@@ -89,15 +89,7 @@ export default function Contact() {
   return (
     <section id="contact" className="section">
       <div className="container-x">
-        <SectionHeading
-          eyebrow="Contact"
-          title={
-            <>
-              Let's build something <span className="gradient-text">great</span>
-            </>
-          }
-          description="Have a project, a role, or just want to say hi? My inbox is always open and I usually reply within a day."
-        />
+        <SectionHeading eyebrow="Contact" title="Contact" />
 
         <div className="grid gap-5 lg:grid-cols-12">
           <RevealOnScroll className="lg:col-span-5">
@@ -136,10 +128,7 @@ export default function Contact() {
                     <span className="pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
                   </span>
-                  Open to freelance projects
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-muted">
-                  Based in {profile.location} (IST) and happy to work with teams anywhere.
+                  {profile.freelanceNote}
                 </p>
               </div>
             </GlassCard>
@@ -183,7 +172,7 @@ export default function Contact() {
                           id="name"
                           name="name"
                           autoComplete="name"
-                          placeholder="Jane Doe"
+                          placeholder="Your name"
                           className="field"
                           aria-invalid={!!errors.name}
                           aria-describedby="name-error"
@@ -200,7 +189,7 @@ export default function Contact() {
                           name="email"
                           type="email"
                           autoComplete="email"
-                          placeholder="jane@company.com"
+                          placeholder="Your email"
                           className="field"
                           aria-invalid={!!errors.email}
                           aria-describedby="email-error"
@@ -217,7 +206,7 @@ export default function Contact() {
                         id="message"
                         name="message"
                         rows={6}
-                        placeholder="Tell me a bit about your project, timeline and budget…"
+                        placeholder="Your message"
                         className="field resize-none"
                         aria-invalid={!!errors.message}
                         aria-describedby="message-error"

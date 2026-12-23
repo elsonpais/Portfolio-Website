@@ -102,17 +102,21 @@ function Particles({ count = 220 }) {
   );
 }
 
-export default function HeroScene() {
+export default function HeroScene({ compact = false }: { compact?: boolean }) {
   usePointer();
   return (
-    <Canvas camera={{ position: [0, 0, 7], fov: 45 }} dpr={[1, 1.75]} gl={{ antialias: true, alpha: true }}>
+    <Canvas
+      camera={{ position: [0, 0, compact ? 7.4 : 7], fov: 45 }}
+      dpr={compact ? [1, 1.25] : [1, 1.75]}
+      gl={{ antialias: !compact, alpha: true, powerPreference: compact ? "low-power" : "high-performance" }}
+    >
       <ambientLight intensity={0.5} />
       <directionalLight position={[4, 4, 5]} intensity={2.2} color="#c4b5fd" />
       <pointLight position={[-4, -2, 3]} intensity={30} color="#06b6d4" />
       <pointLight position={[3, -3, -2]} intensity={20} color="#ec4899" />
       <Core />
       <Rings />
-      <Particles />
+      <Particles count={compact ? 90 : 220} />
     </Canvas>
   );
 }

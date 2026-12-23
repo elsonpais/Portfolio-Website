@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
+
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight, Download, MapPin } from "lucide-react";
 import { profile } from "@/data/portfolio";
@@ -7,32 +8,6 @@ import SocialLinks from "@/components/ui/SocialLinks";
 import { scrollToId } from "@/lib/scroll";
 
 const HeroScene = lazy(() => import("@/components/three/HeroScene"));
-
-function useTypewriter(words: string[]) {
-  const [index, setIndex] = useState(0);
-  const [text, setText] = useState("");
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const word = words[index];
-    const done = !deleting && text === word;
-    const cleared = deleting && text === "";
-    const delay = done ? 1800 : cleared ? 300 : deleting ? 35 : 75;
-
-    const timeout = setTimeout(() => {
-      if (done) setDeleting(true);
-      else if (cleared) {
-        setDeleting(false);
-        setIndex((i) => (i + 1) % words.length);
-      } else {
-        setText(deleting ? word.slice(0, text.length - 1) : word.slice(0, text.length + 1));
-      }
-    }, delay);
-    return () => clearTimeout(timeout);
-  }, [text, deleting, index, words]);
-
-  return text;
-}
 
 const container = { hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.15 } } };
 const item = {
@@ -49,11 +24,11 @@ const ORBIT_TECH = [
 
 function HeroVisual() {
   const reduce = useReducedMotion();
-  const [desktop, setDesktop] = useState(() => window.matchMedia("(min-width: 1024px)").matches);
+  const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 1023px)").matches);
 
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const onChange = () => setDesktop(mq.matches);
+    const mq = window.matchMedia("(max-width: 1023px)");
+    const onChange = () => setCompact(mq.matches);
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
@@ -63,14 +38,14 @@ function HeroVisual() {
       initial={{ opacity: 0, scale: 0.92 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ duration: 1.1, delay: 0.3, ease: [0.22, 1, 0.36, 1] as const }}
-      className="relative mx-auto aspect-square w-full max-w-[540px]"
+      className="relative mx-auto aspect-square w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[540px]"
     >
       <div className="absolute inset-[12%] rounded-full bg-gradient-to-br from-violet-600/30 via-indigo-500/10 to-cyan-500/25 blur-3xl" />
 
-      {desktop && !reduce ? (
+      {!reduce ? (
         <Suspense fallback={null}>
           <div className="absolute inset-0">
-            <HeroScene />
+            <HeroScene compact={compact} />
           </div>
         </Suspense>
       ) : (
@@ -83,7 +58,7 @@ function HeroVisual() {
         return (
           <motion.div
             key={t.name}
-            className={`glass absolute hidden items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium sm:flex ${t.className}`}
+            className={`glass absolute flex items-center gap-2 rounded-xl px-2.5 py-1.5 text-[11px] font-medium sm:px-3 sm:py-2 sm:text-xs ${t.className}`}
             animate={reduce ? undefined : { y: [0, -10, 0] }}
             transition={{ duration: 5, repeat: Infinity, ease: "easeInOut", delay: t.delay }}
           >
@@ -97,7 +72,6 @@ function HeroVisual() {
 }
 
 export default function Hero() {
-  const role = useTypewriter(profile.roles);
   const [first, ...rest] = profile.name.split(" ");
 
   return (
@@ -128,12 +102,9 @@ export default function Hero() {
 
           <motion.p
             variants={item}
-            className="mt-6 flex h-9 items-center font-display text-xl font-semibold sm:text-2xl"
-            aria-label={profile.roles.join(", ")}
+            className="mt-6 max-w-xl font-display text-xl font-semibold sm:text-2xl"
           >
-            <span className="text-muted">I'm a&nbsp;</span>
-            <span className="gradient-text">{role}</span>
-            <span className="caret ml-0.5 inline-block h-6 w-[2px] translate-y-[1px] bg-accent-a" />
+            <span className="gradient-text">{profile.headline}</span>
           </motion.p>
 
           <motion.p variants={item} className="mt-5 max-w-xl text-base leading-relaxed text-muted sm:text-lg">

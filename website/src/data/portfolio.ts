@@ -9,6 +9,7 @@ import cvPdf from "@/assets/Elson Pais Resume.pdf";
 export interface Profile {
   name: string;
   roles: string[];
+  headline: string;
   heroIntro: string;
   bio: string[];
   location: string;
@@ -18,23 +19,18 @@ export interface Profile {
   photo: string;
   status: string;
   nowBuilding: string;
-  currentlyLearning: string[];
-}
-
-export interface Stat {
-  value: string;
-  label: string;
+  freelanceNote: string;
 }
 
 export interface Experience {
   id: string;
   role: string;
   company: string;
-  type: "Full-time" | "Freelance" | "Internship";
+  type?: "Full-time" | "Freelance" | "Internship";
   startDate: string;
   endDate: string;
-  location: string;
-  summary: string;
+  location?: string;
+  summary?: string;
   bullets: string[];
   tech: string[];
   current?: boolean;
@@ -59,7 +55,7 @@ export interface Project {
   image?: string;
   liveUrl?: string;
   githubUrl?: string;
-  year: string;
+  year?: string;
 }
 
 export interface SkillGroup {
@@ -79,67 +75,57 @@ export interface Social {
 
 export const profile: Profile = {
   name: "Elson Pais",
-  roles: ["Android Developer", "Frontend Developer", "Automation Builder", "Software Engineer"],
+  roles: ["Android Developer", "React Native Developer", "Software Engineer"],
+  headline: "I turn complicated into one tap.",
   heroIntro:
-    "Android developer at InstaGo. I build reliable, field-ready mobile apps and polished web experiences — and automate the boring parts in between.",
+    "Fewer steps. Fewer clicks. More done. I write the code so people can skip the boring parts. I'm a software engineer, born and raised in Mumbai.",
   bio: [
-    "I'm a software engineer from Mumbai who enjoys turning messy, real-world workflows into products people actually like using.",
-    "Today I build the InstaGo VRMS Android app used by operators and supervisors to run vending operations. Before that I spent two and a half years freelancing as a frontend developer, shipping websites, dashboards and n8n-powered automation for clients.",
+    "Fewer steps. Fewer clicks. More done. I write the code so people can skip the boring parts. I'm a software engineer, born and raised in Mumbai.",
+    "Android Developer at InstaGo · Instant Retail India Limited. Works from the office.",
   ],
-  location: "Mumbai, India",
+  location: "Mumbai, India (born and raised)",
   email: "elsonpais22@gmail.com",
-  githubUsername: "ElsonPais", // TODO: confirm GitHub username
+  githubUsername: "elsonpais",
   cvUrl: cvPdf,
   photo: elsonPic,
-  status: "Android Developer at InstaGo · open to freelance work",
-  nowBuilding: "InstaGo VRMS — vending operations app for field teams",
-  currentlyLearning: ["Jetpack Compose", "Kotlin Coroutines & Flow", "AWS CDK"],
+  status: "Open to freelance work",
+  nowBuilding: "Android Developer, InstaGo · Instant Retail India Limited",
+  freelanceNote: "Open to freelance work",
 };
-
-export const stats: Stat[] = [
-  { value: "3+", label: "Years building" },
-  { value: "10+", label: "Projects shipped" },
-  { value: "2", label: "Platforms" },
-  { value: "15+", label: "Technologies" },
-];
 
 export const experiences: Experience[] = [
   {
     id: "instago",
     role: "Android Developer",
-    company: "InstaGo",
-    type: "Full-time",
+    company: "InstaGo · Instant Retail India Limited",
     startDate: "Feb 2026",
     endDate: "Present",
-    location: "Mumbai, India",
-    summary:
-      "Building VRMS, the Android app InstaGo's operators, supervisors and operations managers use to run vending machines in the field.",
+    location: "Mumbai, India. Works from the office.",
     bullets: [
-      "Develop features across role-based flows for operators, supervisors and operations managers in Kotlin.",
-      "Built tray refill, product expiry and monthly cupboard audit screens backed by Retrofit + RxJava APIs.",
-      "Work on sales, cash-collection and machine analytics dashboards, plus operator route maps.",
-      "Maintain an MVVM codebase with Koin dependency injection across staging and production flavors.",
+      "Built the Indent system from scratch. It's the company's end-to-end material request platform. I designed and implemented its APIs and database. It handles requests, a multi-level approval chain with Business Head approval and Hold status, status for each part, dispatch, returns and an admin panel.",
+      "Automated operations with n8n. Every stage sends an email, and the system runs SLA checks, overdue dispatch tracking, and overdue return reminders with account locks and warning emails.",
+      "Made paperwork automatic. Delivery challans are generated as Excel files with one click. An Excel import file is created and sent to the accounts team, so they can raise a GST invoice in a few seconds instead of typing it by hand.",
+      "Rebuilt Fast Refill. The old flow spread refill operations across slow, multi-step screens. I rebuilt it as a single screen where operators can do every operation in one place, which saves a lot of time and effort on every refill.",
+      "Converted the InstaGoVRMS app from native Android to React Native.",
+      "Helped design APIs and the database structure for InstaGoVRMS, the vending machine operations platform.",
     ],
-    tech: ["Kotlin", "Android", "MVVM", "Koin", "Retrofit", "RxJava", "Google Maps"],
+    tech: ["React Native", "n8n"],
     current: true,
   },
   {
     id: "freelance",
-    role: "Frontend Developer",
-    company: "Freelance · Digitalentio IT Solutions",
+    role: "React Native Developer",
+    company: "Freelance / Digitalentio",
     type: "Freelance",
     startDate: "Apr 2023",
     endDate: "Nov 2025",
-    location: "Remote",
-    summary:
-      "Delivered websites, internal tools and workflow automation for clients across retail, logistics and operations.",
     bullets: [
-      "Built Indent, a material-request system with multi-stage approvals, dispatch and returns on n8n + PostgreSQL.",
-      "Designed and shipped responsive landing pages and dashboards with React, HTML, CSS and JavaScript.",
-      "Automated approval and notification emails with n8n workflows, removing manual follow-ups.",
-      "Deployed and maintained static sites on AWS S3 + CloudFront with CodeBuild pipelines.",
+      "Growmow and Growmower: I built two connected React Native apps for the US lawn care market. With Growmow, homeowners post mowing jobs. With Growmower, mowers pick up those jobs and get paid. Both include step-by-step job tracking and in-app money transfers.",
+      "Admin panel: I built a React admin panel to run the Growmow platform.",
+      "Tipsy: I started development on Tipsy, a React Native mobile app.",
+      "I turned Figma designs into production apps, built features, integrated APIs and connected the apps to the database.",
     ],
-    tech: ["React", "JavaScript", "HTML", "CSS", "n8n", "PostgreSQL", "AWS"],
+    tech: ["React Native", "React", "Figma"],
   },
 ];
 
@@ -166,57 +152,34 @@ export const education: Education[] = [
 
 export const projects: Project[] = [
   {
-    id: "vrms",
-    title: "InstaGo VRMS",
-    tagline: "Vending operations app for field teams",
-    description:
-      "Role-based Android app where operators refill trays, log expiring stock and collect cash, supervisors run audits, and operations managers track sales and machine health on charts and route maps.",
-    category: "android",
-    tech: ["Kotlin", "MVVM", "Koin", "Retrofit", "RxJava", "Google Maps"],
-    year: "2026",
-  },
-  {
-    id: "indent",
-    title: "Indent",
-    tagline: "Material request & approval system",
-    description:
-      "Field staff raise material requests that move through Business Head and approver stages, then dispatch and returns. Every transition is logged and triggers an email via n8n. Built with zero frameworks on top of n8n webhooks and PostgreSQL.",
-    category: "web",
-    tech: ["JavaScript", "HTML", "CSS", "n8n", "PostgreSQL", "JWT"],
-    year: "2025",
-  },
-  {
     id: "shoppable",
     title: "Shoppable",
-    tagline: "Full-stack e-commerce store",
-    description:
-      "E-commerce site with product discovery, filtering, cart management and checkout. React on the frontend with a Node.js + Express API and MongoDB.",
+    tagline: "MERN stack (MongoDB, Express.js, React, Node.js)",
+    description: "MERN stack (MongoDB, Express.js, React, Node.js). Every project uses Git and GitHub.",
     category: "web",
-    tech: ["React", "Node.js", "Express", "MongoDB"],
+    tech: ["MongoDB", "Express.js", "React", "Node.js", "Git", "GitHub"],
     image: ecommerceImg,
     liveUrl: "https://shoppable.onrender.com/",
-    year: "2023",
+    year: "2022",
   },
   {
     id: "chitchat",
     title: "ChitChat",
-    tagline: "Real-time messaging app",
-    description:
-      "Cross-platform chat app with authentication, one-to-one messaging, online presence and push notifications, built with Flutter and Firebase.",
+    tagline: "Android, Java, Firebase, Firestore, Android Studio",
+    description: "Android, Java, Firebase, Firestore, Android Studio. Every project uses Git and GitHub.",
     category: "android",
-    tech: ["Flutter", "Dart", "Firebase"],
+    tech: ["Android", "Java", "Firebase", "Firestore", "Android Studio", "Git", "GitHub"],
     image: chitchatImg,
     liveUrl: "https://sites.google.com/view/chitchat-project",
-    year: "2023",
+    year: "2021",
   },
   {
     id: "flourney",
     title: "Flourney",
-    tagline: "Flight booking app",
-    description:
-      "Flutter flight booking prototype with filtered search, seat selection, booking confirmation and a trip dashboard.",
+    tagline: "Flutter, Dart, Firebase, Firestore, Android Studio",
+    description: "Flutter, Dart, Firebase, Firestore, Android Studio. Every project uses Git and GitHub.",
     category: "android",
-    tech: ["Flutter", "Dart", "Firebase"],
+    tech: ["Flutter", "Dart", "Firebase", "Firestore", "Android Studio", "Git", "GitHub"],
     image: flourneyImg,
     liveUrl: "https://sites.google.com/view/flourney",
     year: "2023",
@@ -227,31 +190,31 @@ export const skillGroups: SkillGroup[] = [
   {
     id: "mobile",
     label: "Mobile",
-    description: "Native Android and cross-platform apps.",
-    skills: ["Kotlin", "Android", "Jetpack Compose", "Android Studio", "Flutter", "Dart", "Java", "Gradle"],
+    description: "",
+    skills: ["Kotlin", "React Native", "Android Studio", "Java", "Flutter", "Dart"],
   },
   {
     id: "web",
     label: "Web",
-    description: "Fast, responsive interfaces and APIs.",
-    skills: ["React", "TypeScript", "JavaScript", "HTML", "CSS", "Tailwind CSS", "Node.js", "Express", "Vite"],
+    description: "",
+    skills: ["React", "JavaScript", "HTML", "CSS", "Node.js", "Express"],
   },
   {
     id: "data",
-    label: "Data & Backend",
-    description: "Databases, auth and integrations.",
-    skills: ["PostgreSQL", "MongoDB", "MySQL", "SQLite", "Firebase", "REST APIs", "JWT"],
+    label: "Data",
+    description: "",
+    skills: ["PostgreSQL", "SQL", "MongoDB", "Firebase"],
   },
   {
     id: "tools",
-    label: "Cloud & Tooling",
-    description: "Shipping, automating and collaborating.",
-    skills: ["AWS", "n8n", "Git", "GitHub", "Postman", "Figma"],
+    label: "Tools",
+    description: "",
+    skills: ["n8n", "AWS", "Git", "GitHub", "C++", "Figma"],
   },
 ];
 
 export const socials: Social[] = [
-  { id: "github", label: "GitHub", url: "https://github.com/ElsonPais" }, // TODO: confirm URL
-  { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/elsonpais" }, // TODO: confirm URL
+  { id: "github", label: "GitHub", url: "https://github.com/elsonpais" },
+  { id: "linkedin", label: "LinkedIn", url: "https://www.linkedin.com/in/elsonpais" },
   { id: "email", label: "Email", url: "mailto:elsonpais22@gmail.com" },
 ];
